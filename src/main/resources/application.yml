@@ -1,0 +1,69 @@
+spring:
+  application:
+    name: digital-banking-ledger-api
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+app:
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:https://auth.ledgerbank.local}
+      access-token-ttl-seconds: ${JWT_ACCESS_TTL_SECONDS:900}
+      refresh-token-ttl-seconds: ${JWT_REFRESH_TTL_SECONDS:604800}
+      # Optional PEM-encoded RSA keys (Base64 or PEM string). When blank, an ephemeral RSA-2048 keypair is generated on startup.
+      public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+      private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    oauth2-clients:
+      clearing-service:
+        client-id: ${CLEARING_CLIENT_ID:clearing-settlement-svc}
+        client-secret: ${CLEARING_CLIENT_SECRET:clearing-dev-secret-change-in-prod}
+        scopes:
+          - ledger:write
+          - accounts:read
+        role: ROLE_TELLER
+  idempotency:
+    ttl-hours: 24
+    in-progress-wait-ms: 2000
+    in-progress-poll-interval-ms: 35
+    stale-in-progress-seconds: 300
+  locking:
+    pessimistic-timeout-ms: 5000
+  seed:
+    enabled: false

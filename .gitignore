@@ -1,0 +1,14 @@
+.gradle/
+build/
+out/
+target/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.war
+*.log
+.env
+.idea/
+*.iml
+.vscode/
+.DS_Store

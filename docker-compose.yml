@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ledgerbank-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-ledgerdb}
+      POSTGRES_USER: ${DB_USER:-ledger}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ledger_secret}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-ledger} -d ${DB_NAME:-ledgerdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ledgerbank-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-ledgerdb}
+      DB_USER: ${DB_USER:-ledger}
+      DB_PASSWORD: ${DB_PASSWORD:-ledger_secret}
+      JWT_ISSUER: ${JWT_ISSUER:-https://auth.ledgerbank.local}
+      JWT_ACCESS_TTL_SECONDS: ${JWT_ACCESS_TTL_SECONDS:-900}
+      JWT_REFRESH_TTL_SECONDS: ${JWT_REFRESH_TTL_SECONDS:-604800}
+      CLEARING_CLIENT_ID: ${CLEARING_CLIENT_ID:-clearing-settlement-svc}
+      CLEARING_CLIENT_SECRET: ${CLEARING_CLIENT_SECRET:-clearing-dev-secret-change-in-prod}
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED:-true}
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

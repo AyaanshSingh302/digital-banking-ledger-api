@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:ledger_test_db;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      maximum-pool-size: 40
+      minimum-idle: 5
+  jpa:
+    show-sql: false
+
+app:
+  idempotency:
+    in-progress-wait-ms: 1500
+    in-progress-poll-interval-ms: 25
+  seed:
+    enabled: false
